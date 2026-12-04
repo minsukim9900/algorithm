@@ -1,7 +1,7 @@
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
-import java.util.PriorityQueue;
+import java.util.Arrays;
 import java.util.StringTokenizer;
 
 public class Main {
@@ -12,6 +12,29 @@ public class Main {
 
 	private static boolean isRange(int r, int c) {
 		return r >= 0 && r < M && c >= 0 && c < N;
+	}
+
+	private static int dfs(int r, int c) {
+		if (r == M - 1 && c == N - 1) {
+			return 1;
+		}
+
+		if (dp[r][c] != -1) {
+			return dp[r][c];
+		}
+
+		dp[r][c] = 0;
+
+		for (int d = 0; d < 4; d++) {
+			int nr = r + DELTA[d][0];
+			int nc = c + DELTA[d][1];
+
+			if (isRange(nr, nc) && board[r][c] > board[nr][nc]) {
+				dp[r][c] += dfs(nr, nc);
+			}
+		}
+
+		return dp[r][c];
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -27,38 +50,17 @@ public class Main {
 		board = new int[M][N];
 		dp = new int[M][N];
 
-		PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(b[2], a[2]));
-
 		for (int r = 0; r < M; r++) {
+			Arrays.fill(dp[r], -1);
 			st = new StringTokenizer(br.readLine());
 
 			for (int c = 0; c < N; c++) {
 				int num = Integer.parseInt(st.nextToken());
 
 				board[r][c] = num;
-				pq.add(new int[] { r, c, num });
 			}
 		}
 
-		dp[0][0] = 1;
-
-		while (!pq.isEmpty()) {
-			int[] curr = pq.poll();
-
-			int r = curr[0];
-			int c = curr[1];
-			int num = curr[2];
-
-			for (int d = 0; d < 4; d++) {
-				int nr = r + DELTA[d][0];
-				int nc = c + DELTA[d][1];
-
-				if (isRange(nr, nc) && num > board[nr][nc]) {
-					dp[nr][nc] += dp[r][c];
-				}
-			}
-		}
-
-		System.out.println(dp[M - 1][N - 1]);
+		System.out.println(dfs(0, 0));
 	}
 }
