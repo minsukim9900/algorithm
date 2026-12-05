@@ -115,7 +115,6 @@ public class Main {
 
 				updateQuery(1, 0, N - 1, i, v);
 			} else {
-				int k = curr[2];
 				int queryLeft = curr[3] - 1;
 				int queryRight = curr[4] - 1;
 				int m = curr[5];
