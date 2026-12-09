@@ -7,13 +7,13 @@ import java.util.StringTokenizer;
 public class Main {
 	private static final int MAX = 501;
 
-	private static int binarySearch(int s, int e, int target, int[] dp) {
+	private static int lowerBound(int s, int e, int target, int[] dp) {
 		int result = 0;
 
 		while (s <= e) {
 			int mid = s + (e - s) / 2;
 
-			if (dp[mid] > target) {
+			if (dp[mid] >= target) {
 				result = mid;
 				e = mid - 1;
 			} else {
@@ -55,7 +55,7 @@ public class Main {
 			if (dp[idx - 1] < target) {
 				dp[idx++] = target;
 			} else {
-				int sIdx = binarySearch(0, idx - 1, target, dp);
+				int sIdx = lowerBound(0, idx - 1, target, dp);
 				dp[sIdx] = target;
 			}
 		}
