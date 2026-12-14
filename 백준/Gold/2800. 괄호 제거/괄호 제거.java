@@ -14,9 +14,9 @@ public class Main {
 
 	private static TreeSet<String> results;
 
-	private static void dfs(int depth, int visited, boolean[] check) {
+	private static void dfs(int depth, boolean removed, boolean[] check) {
 		if (depth == N) {
-			if (visited != 0) {
+			if (removed) {
 				StringBuilder sb = new StringBuilder();
 
 				for (int i = 0; i < sequence.length; i++) {
@@ -31,13 +31,13 @@ public class Main {
 			return;
 		}
 
-		dfs(depth + 1, visited, check);
+		dfs(depth + 1, removed, check);
 
 		int[] info = arr.get(depth);
 		check[info[0]] = true;
 		check[info[1]] = true;
 
-		dfs(depth + 1, visited | (1 << depth), check);
+		dfs(depth + 1, true, check);
 		check[info[0]] = false;
 		check[info[1]] = false;
 	}
@@ -68,7 +68,7 @@ public class Main {
 
 		N = arr.size();
 		results = new TreeSet<>((a, b) -> a.compareTo(b));
-		dfs(0, 0, new boolean[sequence.length]);
+		dfs(0, false, new boolean[sequence.length]);
 
 		int size = results.size();
 		for (int i = 0; i < size; i++) {
