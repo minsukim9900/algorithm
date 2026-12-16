@@ -3,7 +3,6 @@ import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Queue;
 import java.util.StringTokenizer;
@@ -12,32 +11,40 @@ public class Main {
 	private static int N, S, E;
 	private static List<int[]>[] adj;
 
-	private static int[] bfs(int start) {
-		int[] dist = new int[N + 1];
-		Arrays.fill(dist, -1);
-		dist[start] = 0;
+	private static int bfs() {
+		boolean[] visited = new boolean[N + 1];
+		visited[S] = true;
 
 		Queue<int[]> q = new ArrayDeque<>();
-		q.add(new int[] { start, 0 });
+
+		q.add(new int[] { S, 0, 0 });
 
 		while (!q.isEmpty()) {
 			int[] curr = q.poll();
 
 			int node = curr[0];
 			int d = curr[1];
+			int maxWeight = curr[2];
+
+			if (node == E) {
+				return d - maxWeight;
+			}
 
 			for (int[] edge : adj[node]) {
 				int next = edge[0];
+
+				if (visited[next]) {
+					continue;
+				}
+				visited[next] = true;
+
 				int weight = edge[1];
 
-				if (dist[next] == -1) {
-					dist[next] = d + weight;
-					q.add(new int[] { next, d + weight });
-				}
+				q.add(new int[] { next, d + weight, Math.max(maxWeight, weight) });
 			}
 		}
 
-		return dist;
+		return -1;
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -72,23 +79,6 @@ public class Main {
 			adj[nodeY].add(new int[] { nodeX, weight });
 		}
 
-		int[] distS = bfs(S);
-		int[] distE = bfs(E);
-
-		int answer = Integer.MAX_VALUE;
-
-		for (int curr = 1; curr < N + 1; curr++) {
-			int s = distS[curr];
-
-			for (int[] edge : adj[curr]) {
-				int next = edge[0];
-
-				int e = distE[next];
-
-				answer = Math.min(answer, s + e);
-			}
-		}
-
-		System.out.println(answer);
+		System.out.println(bfs());
 	}
 }
